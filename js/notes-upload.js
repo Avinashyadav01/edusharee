@@ -120,6 +120,8 @@ function viewNote(url) {
 }
 
 function openPDFPopup(url, filename) {
+    console.log('DEBUG: openPDFPopup called with:', url, filename);
+
     // Create modal overlay
     const modal = document.createElement('div');
     modal.style.cssText = `
@@ -165,19 +167,20 @@ function openPDFPopup(url, filename) {
     `;
 
     // Mobile-responsive header
-    const isMobile = window.innerWidth <= 768;
+    const isSmallScreen = window.innerWidth <= 768;
+    const subjectName = typeof selectedSubject !== 'undefined' ? selectedSubject : 'Study Notes';
     header.innerHTML = `
-        <h3 style="margin: 0; color: #333; font-size: ${isMobile ? '14px' : '18px'}; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: ${isMobile ? '150px' : 'none'};">
-            📖 ${isMobile ? selectedSubject.substring(0, 15) + (selectedSubject.length > 15 ? '...' : '') : 'Study Notes - ' + selectedSubject}
+        <h3 style="margin: 0; color: #333; font-size: ${isSmallScreen ? '14px' : '18px'}; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: ${isSmallScreen ? '150px' : 'none'};">
+            📖 ${isSmallScreen ? subjectName.substring(0, 15) + (subjectName.length > 15 ? '...' : '') : 'Study Notes - ' + subjectName}
         </h3>
-        <div style="display: flex; gap: ${isMobile ? '5px' : '10px'};">
+        <div style="display: flex; gap: ${isSmallScreen ? '5px' : '10px'};">
             <button onclick="downloadNote('${url}', '${filename}')"
-                    style="background: #28a745; color: white; border: none; padding: ${isMobile ? '6px 10px' : '8px 15px'}; border-radius: 5px; cursor: pointer; font-size: ${isMobile ? '12px' : '14px'};">
-                ⬇️ ${isMobile ? '' : 'Download'}
+                    style="background: #28a745; color: white; border: none; padding: ${isSmallScreen ? '6px 10px' : '8px 15px'}; border-radius: 5px; cursor: pointer; font-size: ${isSmallScreen ? '12px' : '14px'};">
+                ⬇️ ${isSmallScreen ? '' : 'Download'}
             </button>
             <button onclick="closePDFPopup()"
-                    style="background: #dc3545; color: white; border: none; padding: ${isMobile ? '6px 10px' : '8px 12px'}; border-radius: 5px; cursor: pointer; font-size: ${isMobile ? '12px' : '14px'};">
-                ✕ ${isMobile ? '' : 'Close'}
+                    style="background: #dc3545; color: white; border: none; padding: ${isSmallScreen ? '6px 10px' : '8px 12px'}; border-radius: 5px; cursor: pointer; font-size: ${isSmallScreen ? '12px' : '14px'};">
+                ✕ ${isSmallScreen ? '' : 'Close'}
             </button>
         </div>
     `;
@@ -193,9 +196,10 @@ function openPDFPopup(url, filename) {
     `;
 
     // Try multiple methods for PDF viewing
-    const isMobile = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent);
+    const isMobileDevice = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent);
+    console.log('DEBUG: Is mobile device:', isMobileDevice);
 
-    if (isMobile) {
+    if (isMobileDevice) {
         // For mobile: Use embed tag which works better on mobile browsers
         const embed = document.createElement('embed');
         embed.src = url;

@@ -1976,16 +1976,39 @@ function addRippleEffect(element) {
 }
 
 // About Modal Functions
+let aboutModalBackHandler = null;
+
 function showAboutModal() {
     const modal = document.getElementById('aboutModal');
     modal.style.display = 'flex';
     document.body.style.overflow = 'hidden';
+
+    // Push a history state for the modal (for back button support)
+    history.pushState({ modal: 'about' }, '', '');
+
+    // Add popstate listener to handle back button
+    aboutModalBackHandler = function(event) {
+        const aboutModal = document.getElementById('aboutModal');
+        if (aboutModal && aboutModal.style.display === 'flex') {
+            event.preventDefault();
+            hideAboutModal();
+            window.removeEventListener('popstate', aboutModalBackHandler);
+            aboutModalBackHandler = null;
+        }
+    };
+    window.addEventListener('popstate', aboutModalBackHandler);
 }
 
 function hideAboutModal() {
     const modal = document.getElementById('aboutModal');
     modal.style.display = 'none';
     document.body.style.overflow = 'auto';
+
+    // Remove back button handler if exists
+    if (aboutModalBackHandler) {
+        window.removeEventListener('popstate', aboutModalBackHandler);
+        aboutModalBackHandler = null;
+    }
 }
 
 function setupAuthTabs() {

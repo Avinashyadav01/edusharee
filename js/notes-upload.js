@@ -147,6 +147,7 @@ function openPDFPopup(url, filename) {
         display: flex;
         justify-content: center;
         align-items: center;
+        padding: 10px;
     `;
 
     // Create modal content
@@ -154,35 +155,43 @@ function openPDFPopup(url, filename) {
     modalContent.style.cssText = `
         background: white;
         border-radius: 10px;
-        width: 90%;
-        height: 90%;
+        width: 100%;
+        height: 100%;
         max-width: 1000px;
+        max-height: 95vh;
         position: relative;
         display: flex;
         flex-direction: column;
+        box-shadow: 0 4px 20px rgba(0,0,0,0.3);
     `;
 
     // Create header with close button
     const header = document.createElement('div');
     header.style.cssText = `
-        padding: 15px 20px;
+        padding: 12px 15px;
         border-bottom: 1px solid #ddd;
         display: flex;
         justify-content: space-between;
         align-items: center;
         background: #f8f9fa;
         border-radius: 10px 10px 0 0;
+        flex-shrink: 0;
     `;
+
+    // Mobile-responsive header
+    const isMobile = window.innerWidth <= 768;
     header.innerHTML = `
-        <h3 style="margin: 0; color: #333;">📖 Study Notes - ${selectedSubject}</h3>
-        <div style="display: flex; gap: 10px;">
+        <h3 style="margin: 0; color: #333; font-size: ${isMobile ? '14px' : '18px'}; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: ${isMobile ? '150px' : 'none'};">
+            📖 ${isMobile ? selectedSubject.substring(0, 15) + (selectedSubject.length > 15 ? '...' : '') : 'Study Notes - ' + selectedSubject}
+        </h3>
+        <div style="display: flex; gap: ${isMobile ? '5px' : '10px'};">
             <button onclick="downloadNote('${url}', '${filename}')"
-                    style="background: #28a745; color: white; border: none; padding: 8px 15px; border-radius: 5px; cursor: pointer;">
-                ⬇️ Download
+                    style="background: #28a745; color: white; border: none; padding: ${isMobile ? '6px 10px' : '8px 15px'}; border-radius: 5px; cursor: pointer; font-size: ${isMobile ? '12px' : '14px'};">
+                ⬇️ ${isMobile ? '' : 'Download'}
             </button>
-            <button onclick="document.body.removeChild(this.closest('.modal-overlay'))"
-                    style="background: #dc3545; color: white; border: none; padding: 8px 12px; border-radius: 5px; cursor: pointer;">
-                ✕ Close
+            <button onclick="closePDFPopup()"
+                    style="background: #dc3545; color: white; border: none; padding: ${isMobile ? '6px 10px' : '8px 12px'}; border-radius: 5px; cursor: pointer; font-size: ${isMobile ? '12px' : '14px'};">
+                ✕ ${isMobile ? '' : 'Close'}
             </button>
         </div>
     `;
@@ -193,6 +202,7 @@ function openPDFPopup(url, filename) {
         flex: 1;
         padding: 0;
         overflow: hidden;
+        position: relative;
     `;
 
     // Create iframe for PDF
@@ -210,16 +220,47 @@ function openPDFPopup(url, filename) {
     modalContent.appendChild(pdfContainer);
     pdfContainer.appendChild(iframe);
     modal.appendChild(modalContent);
-    modal.className = 'modal-overlay';
+    modal.className = 'modal-overlay pdf-popup-modal';
+    modal.id = 'activePDFPopup';
 
     // Add click outside to close
     modal.addEventListener('click', (e) => {
         if (e.target === modal) {
-            document.body.removeChild(modal);
+            closePDFPopup();
         }
     });
 
+    // Push a history state for the popup (for back button support)
+    history.pushState({ popup: 'pdf' }, '', '');
+
+    // Add popstate listener to handle back button
+    const backHandler = function(event) {
+        if (document.getElementById('activePDFPopup')) {
+            event.preventDefault();
+            closePDFPopup();
+            window.removeEventListener('popstate', backHandler);
+        }
+    };
+    window.addEventListener('popstate', backHandler);
+
+    // Store the handler reference on the modal element for cleanup
+    modal._backHandler = backHandler;
+
     document.body.appendChild(modal);
+    document.body.style.overflow = 'hidden'; // Prevent background scrolling
+}
+
+// Helper function to close PDF popup
+function closePDFPopup() {
+    const modal = document.getElementById('activePDFPopup');
+    if (modal) {
+        // Remove back button handler if exists
+        if (modal._backHandler) {
+            window.removeEventListener('popstate', modal._backHandler);
+        }
+        document.body.removeChild(modal);
+        document.body.style.overflow = 'auto'; // Restore scrolling
+    }
 }
 
 function downloadNote(url, filename) {

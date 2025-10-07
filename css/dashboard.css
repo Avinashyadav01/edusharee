@@ -885,12 +885,13 @@ main .search-container .search-btn {
     }
 
     .login-btn {
-        padding: 6px 12px;
+        padding: 8px 12px;
         font-size: 12px;
+        gap: 6px;
     }
 
-    .login-btn span {
-        display: none;
+    .login-btn i {
+        font-size: 14px;
     }
 }
 
@@ -2270,6 +2271,49 @@ main .search-container .search-btn {
     .modal-content {
         max-height: 85vh;
         margin: 20px 16px;
+        overflow-y: auto;
+    }
+
+    /* Modal header adjustments for mobile */
+    .modal-header h2 {
+        font-size: 20px !important;
+        line-height: 1.3;
+    }
+
+    .modal-header p {
+        font-size: 13px;
+    }
+
+    /* About Us modal mobile fixes */
+    #aboutModal .modal-content {
+        padding: 20px 15px;
+        max-width: 95%;
+    }
+
+    /* PDF popup mobile optimizations */
+    .pdf-popup-modal .modal-content {
+        width: 100%;
+        height: 100%;
+        max-height: 100vh;
+        border-radius: 0;
+        margin: 0;
+    }
+
+    /* Note cards mobile responsive */
+    .note-card {
+        padding: 16px;
+        margin-bottom: 12px;
+    }
+
+    .note-actions {
+        flex-direction: column;
+        gap: 8px;
+    }
+
+    .note-actions button {
+        width: 100%;
+        padding: 12px;
+        font-size: 14px;
     }
 }
 

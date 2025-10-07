@@ -24,6 +24,35 @@ let downloadStats = {};
 let activeUserSessions = new Map();
 let popularFiles = {};
 
+// Real-time tracking
+let visitorData = {
+    visitors24h: [],      // Array of visitor timestamps
+    todayDownloads: [],   // Array of download timestamps for today
+    activeUsers: new Set() // Set of active user IPs/sessions
+};
+
+// Clean up old visitor data (runs every minute)
+setInterval(() => {
+    const now = Date.now();
+    const twentyFourHoursAgo = now - (24 * 60 * 60 * 1000);
+    const today = new Date().setHours(0, 0, 0, 0);
+
+    // Remove visitors older than 24 hours
+    visitorData.visitors24h = visitorData.visitors24h.filter(timestamp => timestamp > twentyFourHoursAgo);
+
+    // Remove downloads not from today
+    visitorData.todayDownloads = visitorData.todayDownloads.filter(timestamp => timestamp >= today);
+
+    // Clean up inactive users (inactive for more than 5 minutes)
+    const fiveMinutesAgo = now - (5 * 60 * 1000);
+    for (let [userId, lastActivity] of activeUserSessions.entries()) {
+        if (lastActivity < fiveMinutesAgo) {
+            activeUserSessions.delete(userId);
+            visitorData.activeUsers.delete(userId);
+        }
+    }
+}, 60000);
+
 // System settings
 let systemSettings = {
     allowPublicRegistration: true,
@@ -97,14 +126,21 @@ function trackUserVisit(req) {
     const userIP = req.connection.remoteAddress || req.socket.remoteAddress;
     const timestamp = Date.now();
 
+    // Track visitor for 24-hour stats (only once per session)
+    if (!activeUserSessions.has(userIP)) {
+        visitorData.visitors24h.push(timestamp);
+    }
+
     // Add user to active sessions (expires after 5 minutes)
     activeUserSessions.set(userIP, timestamp);
+    visitorData.activeUsers.add(userIP);
 
     // Clean up old sessions
     const fiveMinutesAgo = timestamp - (5 * 60 * 1000);
     for (let [ip, time] of activeUserSessions.entries()) {
         if (time < fiveMinutesAgo) {
             activeUserSessions.delete(ip);
+            visitorData.activeUsers.delete(ip);
         }
     }
 
@@ -113,6 +149,8 @@ function trackUserVisit(req) {
 
 function trackDownload(filename) {
     userStats.totalDownloads++;
+    // Track download for today's stats
+    visitorData.todayDownloads.push(Date.now());
 
     // Track popular files
     if (!popularFiles[filename]) {
@@ -163,6 +201,11 @@ const server = http.createServer((req, res) => {
 
     if (pathname === '/admin/stats') {
         getSystemStats(res);
+        return;
+    }
+
+    if (pathname === '/admin/live-stats') {
+        getLiveStats(req, res);
         return;
     }
 
@@ -1112,6 +1155,40 @@ function getSystemStats(res) {
     }
 }
 
+function getLiveStats(req, res) {
+    const cookies = req.headers.cookie;
+    const sessionToken = cookies?.split('adminSession=')[1]?.split(';')[0];
+
+    if (!sessionToken || !adminSessions.has(sessionToken)) {
+        res.writeHead(401, { 'Content-Type': 'application/json' });
+        res.end(JSON.stringify({ error: 'Unauthorized' }));
+        return;
+    }
+
+    try {
+        // Calculate real-time stats
+        const now = Date.now();
+        const twentyFourHoursAgo = now - (24 * 60 * 60 * 1000);
+        const today = new Date().setHours(0, 0, 0, 0);
+
+        // Clean up old data before calculating
+        visitorData.visitors24h = visitorData.visitors24h.filter(timestamp => timestamp > twentyFourHoursAgo);
+        visitorData.todayDownloads = visitorData.todayDownloads.filter(timestamp => timestamp >= today);
+
+        const liveStats = {
+            activeUsers: visitorData.activeUsers.size,
+            todayDownloads: visitorData.todayDownloads.length,
+            visitors24h: visitorData.visitors24h.length
+        };
+
+        res.writeHead(200, { 'Content-Type': 'application/json' });
+        res.end(JSON.stringify(liveStats));
+    } catch (error) {
+        res.writeHead(500, { 'Content-Type': 'application/json' });
+        res.end(JSON.stringify({ error: 'Failed to get live stats' }));
+    }
+}
+
 function getAnalyticsData(req, res) {
     const cookies = req.headers.cookie;
     const sessionToken = cookies?.split('adminSession=')[1]?.split(';')[0];
@@ -1265,6 +1342,9 @@ function serveUploadedFile(pathname, res) {
         }
         downloadStats[filename]++;
         userStats.totalDownloads++;
+
+        // Track download for today's stats
+        visitorData.todayDownloads.push(Date.now());
 
         // Log activity
         activityLog.unshift({

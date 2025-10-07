@@ -324,6 +324,28 @@
                 </div>
             </div>
 
+            <!-- Live Activity Stats -->
+            <h3 style="margin: 30px 0 20px 0; color: #333; font-size: 20px;">
+                <i class="fas fa-chart-line"></i> Live Activity (Last 24 Hours)
+            </h3>
+            <div class="stats-grid">
+                <div class="stat-card" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white;">
+                    <div class="icon">👥</div>
+                    <div class="number" id="active-users" style="color: white;">0</div>
+                    <div class="label" style="color: rgba(255,255,255,0.9);">Active Users Now</div>
+                </div>
+                <div class="stat-card" style="background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%); color: white;">
+                    <div class="icon">⬇️</div>
+                    <div class="number" id="today-downloads" style="color: white;">0</div>
+                    <div class="label" style="color: rgba(255,255,255,0.9);">Downloads Today</div>
+                </div>
+                <div class="stat-card" style="background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%); color: white;">
+                    <div class="icon">👁️</div>
+                    <div class="number" id="visitors-24h" style="color: white;">0</div>
+                    <div class="label" style="color: rgba(255,255,255,0.9);">Visitors (24h)</div>
+                </div>
+            </div>
+
             <div class="card">
                 <h2><i class="fas fa-chart-bar"></i> System Overview</h2>
                 <p>Welcome to EduHub Admin Panel. Select a tab above to manage content.</p>
@@ -724,6 +746,32 @@
 
         // Form submissions would be handled here with fetch API
         // This is a placeholder structure
+
+        // Update live activity stats with real data from server (no animation)
+        function updateLiveStats() {
+            fetch('/admin/live-stats')
+                .then(response => response.json())
+                .then(data => {
+                    // Update stats with real data instantly (no animation)
+                    document.getElementById('active-users').textContent = data.activeUsers;
+                    document.getElementById('today-downloads').textContent = data.todayDownloads;
+                    document.getElementById('visitors-24h').textContent = data.visitors24h;
+                })
+                .catch(error => {
+                    console.error('Error fetching live stats:', error);
+                    // Fallback to showing 0 if there's an error
+                    document.getElementById('active-users').textContent = '0';
+                    document.getElementById('today-downloads').textContent = '0';
+                    document.getElementById('visitors-24h').textContent = '0';
+                });
+        }
+
+        // Initialize stats when page loads
+        window.addEventListener('DOMContentLoaded', () => {
+            updateLiveStats();
+            // Update stats every 30 seconds
+            setInterval(updateLiveStats, 30000);
+        });
     </script>
 </body>
 </html>

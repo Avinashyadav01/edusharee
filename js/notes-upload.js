@@ -176,28 +176,44 @@ function openPDFPopup(url, filename) {
     pdfContainer.style.cssText = `
         flex: 1;
         padding: 0;
-        overflow: hidden;
+        overflow: auto;
         position: relative;
+        background: #525252;
     `;
 
-    // Create embedded PDF viewer with mobile support
-    const iframe = document.createElement('iframe');
+    // Try multiple methods for PDF viewing
+    const isMobile = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent);
 
-    // Direct iframe approach works on most browsers including mobile
-    iframe.src = url;
-    iframe.setAttribute('allowfullscreen', 'true');
-    iframe.setAttribute('type', 'application/pdf');
-    iframe.style.cssText = `
-        width: 100%;
-        height: 100%;
-        border: none;
-        border-radius: 0 0 10px 10px;
-    `;
+    if (isMobile) {
+        // For mobile: Use embed tag which works better on mobile browsers
+        const embed = document.createElement('embed');
+        embed.src = url;
+        embed.type = 'application/pdf';
+        embed.style.cssText = `
+            width: 100%;
+            height: 100%;
+            min-height: 500px;
+            border: none;
+        `;
+        pdfContainer.appendChild(embed);
+    } else {
+        // For desktop: Use iframe
+        const iframe = document.createElement('iframe');
+        iframe.src = url;
+        iframe.setAttribute('allowfullscreen', 'true');
+        iframe.setAttribute('type', 'application/pdf');
+        iframe.style.cssText = `
+            width: 100%;
+            height: 100%;
+            border: none;
+            border-radius: 0 0 10px 10px;
+        `;
+        pdfContainer.appendChild(iframe);
+    }
 
     // Assemble modal
     modalContent.appendChild(header);
     modalContent.appendChild(pdfContainer);
-    pdfContainer.appendChild(iframe);
     modal.appendChild(modalContent);
     modal.className = 'modal-overlay pdf-popup-modal';
     modal.id = 'activePDFPopup';

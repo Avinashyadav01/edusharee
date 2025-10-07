@@ -38,7 +38,18 @@ function checkForUploadedNotes() {
 function displayUploadedNote(filename) {
     const notesContent = document.getElementById('notes-content');
 
-    // Always open in popup with PDF viewer and download button
+    // Show a message that PDF is opening
+    const messageCard = document.createElement('div');
+    messageCard.className = 'note-card';
+    messageCard.style.cssText = 'text-align: center; padding: 40px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white;';
+    messageCard.innerHTML = `
+        <div style="font-size: 48px; margin-bottom: 20px;">📄</div>
+        <h3 style="margin: 0 0 10px 0; color: white;">PDF Viewer</h3>
+        <p style="margin: 0; color: rgba(255,255,255,0.9);">PDF is opening in popup...</p>
+    `;
+    notesContent.appendChild(messageCard);
+
+    // Open PDF in popup with PDF viewer and download button
     openPDFPopup('/uploads/' + filename, filename);
 }
 

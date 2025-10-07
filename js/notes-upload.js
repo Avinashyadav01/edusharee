@@ -54,60 +54,9 @@ function displayUploadedNote(filename) {
 }
 
 function displayDefaultNotes() {
-    const notesContent = document.getElementById('notes-content');
-
-    // Default notes collection when no uploaded file exists
-    const notesCollection = [
-        {
-            title: selectedUnit + ' - Complete Study Notes',
-            content: 'Comprehensive study material covering all key concepts, definitions, and theoretical aspects of ' + selectedUnit + '. Perfect for examination preparation with detailed explanations and examples.',
-            type: 'PDF',
-            size: '2.5 MB',
-            pages: '45 pages'
-        },
-        {
-            title: selectedUnit + ' - Practice Questions & Solutions',
-            content: 'Extensive collection of practice questions with step-by-step solutions. Includes previous year questions, mock tests, and difficulty-wise categorized problems to enhance your problem-solving skills.',
-            type: 'PDF',
-            size: '1.8 MB',
-            pages: '30 pages'
-        },
-        {
-            title: selectedUnit + ' - Quick Revision Notes',
-            content: 'Concise revision material perfect for last-minute preparation. Contains important formulas, key points, diagrams, and memory tricks for quick recall during exams.',
-            type: 'PDF',
-            size: '950 KB',
-            pages: '15 pages'
-        }
-    ];
-
-    notesCollection.forEach(note => {
-        const noteCard = document.createElement('div');
-        noteCard.className = 'note-card';
-        noteCard.innerHTML = `
-            <div class="note-header">
-                <div class="note-title">
-                    <span class="note-icon">📄</span>
-                    <h3>${note.title}</h3>
-                </div>
-                <div class="note-type">${note.type}</div>
-            </div>
-            <div class="note-content">
-                <p>${note.content}</p>
-                <div class="note-stats">
-                    <span>📁 Size: ${note.size}</span>
-                    <span>📖 Pages: ${note.pages}</span>
-                    <span>🎯 Level: ${selectedCourse.toUpperCase()}</span>
-                </div>
-            </div>
-            <div class="note-actions">
-                <button class="btn btn-primary" onclick="viewNote('sample')" style="width: 100%;">
-                    <span>📖</span> Read & Download
-                </button>
-            </div>
-        `;
-        notesContent.appendChild(noteCard);
-    });
+    // Don't show anything - just keep notes-display hidden
+    // This function is called when no uploaded PDF is found
+    // But we don't want to show any default notes
 }
 
 // Helper functions for note actions

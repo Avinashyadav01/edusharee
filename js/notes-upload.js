@@ -183,19 +183,10 @@ function openPDFPopup(url, filename) {
     // Create embedded PDF viewer with mobile support
     const iframe = document.createElement('iframe');
 
-    // Use Google Docs viewer for better mobile compatibility
-    const isMobileDevice = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent);
-
-    if (isMobileDevice) {
-        // For mobile: Use Google Docs Viewer which works better on mobile browsers
-        const fullUrl = window.location.origin + url;
-        iframe.src = `https://docs.google.com/viewer?url=${encodeURIComponent(fullUrl)}&embedded=true`;
-    } else {
-        // For desktop: Direct PDF with parameters
-        iframe.src = url + '#toolbar=0&navpanes=0&scrollbar=0';
-    }
-
+    // Direct iframe approach works on most browsers including mobile
+    iframe.src = url;
     iframe.setAttribute('allowfullscreen', 'true');
+    iframe.setAttribute('type', 'application/pdf');
     iframe.style.cssText = `
         width: 100%;
         height: 100%;

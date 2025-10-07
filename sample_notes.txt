@@ -1,0 +1,15 @@
+Sample Notes Content for BCA Programming in C Unit 1
+
+Introduction to Programming in C
+- History of C Language
+- Features of C
+- Structure of C Program
+- Basic Syntax
+
+Key Concepts:
+1. Variables and Data Types
+2. Operators in C
+3. Control Structures
+4. Functions
+
+This is a sample note for testing the upload functionality.

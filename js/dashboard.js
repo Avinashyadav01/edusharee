@@ -1371,30 +1371,9 @@ function showNotesDisplay() {
     notesDisplay.style.display = 'block';
     notesContent.innerHTML = '';
 
-    // Check for uploaded files first
+    // Check for uploaded files first - this will handle everything
+    // notes-upload.js will either show uploaded PDF or default notes
     checkForUploadedNotes();
-
-    notesCollection.forEach(note => {
-        const noteCard = document.createElement('div');
-        noteCard.className = 'note-card';
-
-        const fileInfo = `<div style="font-size: 12px; color: #666; margin-bottom: 8px;"><i class="fas fa-file-pdf"></i> ${note.size} • ${note.pages}</div>`;
-
-        noteCard.innerHTML = `
-            <div class="note-title">${note.title}</div>
-            ${fileInfo}
-            <div class="note-content">${note.content}</div>
-            <div class="note-actions">
-                <button class="note-btn btn-download" onclick="downloadFile('${note.title}', '${note.type}')">
-                    <i class="fas fa-download"></i> Download ${note.type}
-                </button>
-                <button class="note-btn btn-view" onclick="viewOnline('${note.title}', '${note.type}')">
-                    <i class="fas fa-eye"></i> Read Online
-                </button>
-            </div>
-        `;
-        notesContent.appendChild(noteCard);
-    });
 }
 
 function initializeNotesSection() {

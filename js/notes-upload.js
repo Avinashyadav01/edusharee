@@ -38,33 +38,8 @@ function checkForUploadedNotes() {
 function displayUploadedNote(filename) {
     const notesContent = document.getElementById('notes-content');
 
-    const noteCard = document.createElement('div');
-    noteCard.className = 'note-card';
-    noteCard.innerHTML = `
-        <div class="note-header">
-            <div class="note-title">
-                <span class="note-icon">📄</span>
-                <h3>${selectedSubject} - ${selectedUnit}</h3>
-            </div>
-            <div class="note-type">PDF</div>
-        </div>
-        <div class="note-content">
-            <p>📚 <strong>Official course notes uploaded by instructor</strong></p>
-            <p>Complete study material covering all key concepts and topics for ${selectedUnit}.</p>
-            <div class="note-stats">
-                <span>📁 Type: PDF Document</span>
-                <span>🎯 Level: ${selectedCourse.toUpperCase()}</span>
-                <span>📖 Subject: ${selectedSubject}</span>
-            </div>
-        </div>
-        <div class="note-actions">
-            <button class="btn btn-primary" onclick="openPDFPopup('/uploads/${filename}', '${filename}')" style="width: 100%;">
-                <span>📖</span> Read & Download
-            </button>
-        </div>
-    `;
-
-    notesContent.appendChild(noteCard);
+    // Auto-open PDF directly when note is found
+    openPDFPopup('/uploads/' + filename, filename);
 }
 
 function displayDefaultNotes() {

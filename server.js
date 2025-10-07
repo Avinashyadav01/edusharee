@@ -4,7 +4,7 @@ const path = require('path');
 const url = require('url');
 const querystring = require('querystring');
 
-const port = 3005;
+const port = process.env.PORT || 3005;
 
 // Admin credentials (you can change this password)
 const ADMIN_PASSWORD = 'AVINAShSATYAM7';

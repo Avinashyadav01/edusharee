@@ -199,18 +199,47 @@ function openPDFPopup(url, filename) {
     const isMobileDevice = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent);
     console.log('DEBUG: Is mobile device:', isMobileDevice);
 
-    if (isMobileDevice) {
-        // For mobile: Use embed tag which works better on mobile browsers
-        const embed = document.createElement('embed');
-        embed.src = url;
-        embed.type = 'application/pdf';
-        embed.style.cssText = `
-            width: 100%;
-            height: 100%;
-            min-height: 500px;
-            border: none;
-        `;
-        pdfContainer.appendChild(embed);
+    if (isMobileDevice && typeof pdfjsLib !== 'undefined') {
+        // For mobile: Use PDF.js to render PDF without "Open" button
+        pdfContainer.innerHTML = '<div style="text-align: center; padding: 20px; color: white;">Loading PDF...</div>';
+
+        const loadingTask = pdfjsLib.getDocument(url);
+        loadingTask.promise.then(function(pdf) {
+            console.log('PDF loaded, total pages:', pdf.numPages);
+
+            // Clear loading message
+            pdfContainer.innerHTML = '';
+
+            // Render all pages
+            for (let pageNum = 1; pageNum <= pdf.numPages; pageNum++) {
+                pdf.getPage(pageNum).then(function(page) {
+                    const scale = 1.5;
+                    const viewport = page.getViewport({ scale: scale });
+
+                    // Create canvas for this page
+                    const canvas = document.createElement('canvas');
+                    const context = canvas.getContext('2d');
+                    canvas.height = viewport.height;
+                    canvas.width = viewport.width;
+                    canvas.style.cssText = 'width: 100%; margin-bottom: 10px; display: block;';
+
+                    // Render PDF page into canvas
+                    const renderContext = {
+                        canvasContext: context,
+                        viewport: viewport
+                    };
+
+                    page.render(renderContext).promise.then(function() {
+                        console.log('Page', pageNum, 'rendered');
+                    });
+
+                    pdfContainer.appendChild(canvas);
+                });
+            }
+        }).catch(function(error) {
+            console.error('Error loading PDF:', error);
+            pdfContainer.innerHTML = '<div style="text-align: center; padding: 20px; color: white;">Error loading PDF. Please try downloading instead.</div>';
+        });
     } else {
         // For desktop: Use iframe
         const iframe = document.createElement('iframe');

@@ -1038,7 +1038,8 @@ function handleBackNavigation(state) {
             // Update breadcrumbs and generate content
             updateBreadcrumbToNotes();
             setupBreadcrumbNavigation();
-            forceNotesContent();
+            // Use checkForUploadedNotes instead of forceNotesContent
+            checkForUploadedNotes();
 
             // Update nav
             document.querySelectorAll('.nav-item').forEach(nav => nav.classList.remove('active'));
@@ -1234,65 +1235,7 @@ function forceSubjectContent() {
     });
 }
 
-function forceNotesContent() {
-    const notesContent = document.getElementById('notes-content');
-    notesContent.innerHTML = '';
-
-    if (!selectedCourse || !selectedSemester || !selectedSubject || !selectedUnit) {
-        notesContent.innerHTML = '<div class="note-card"><h4>Please complete all selections first</h4></div>';
-        return;
-    }
-
-    // Generate comprehensive notes content
-    const notesCollection = [
-        {
-            title: `${selectedUnit} - Complete Study Notes`,
-            content: `Comprehensive study material covering all key concepts, definitions, and theoretical aspects of ${selectedUnit}. Perfect for examination preparation with detailed explanations and examples.`,
-            type: 'PDF',
-            size: '2.5 MB',
-            pages: '45 pages'
-        },
-        {
-            title: `${selectedUnit} - Quick Revision Guide`,
-            content: `Condensed notes highlighting the most important points and formulas for ${selectedUnit}. Ideal for last-minute revision and quick reference.`,
-            type: 'PDF',
-            size: '1.2 MB',
-            pages: '15 pages'
-        },
-        {
-            title: `${selectedUnit} - Practice Questions`,
-            content: `Collection of solved and unsolved practice questions with detailed solutions for ${selectedUnit}. Includes previous year questions and mock tests.`,
-            type: 'PDF',
-            size: '3.1 MB',
-            pages: '60 pages'
-        }
-    ];
-
-    notesCollection.forEach(note => {
-        const noteCard = document.createElement('div');
-        noteCard.className = 'note-card';
-        noteCard.innerHTML = `
-            <div class="note-header">
-                <h4>${note.title}</h4>
-                <span class="note-type">${note.type}</span>
-            </div>
-            <p class="note-description">${note.content}</p>
-            <div class="note-meta">
-                <span class="note-size">${note.size}</span>
-                <span class="note-pages">${note.pages}</span>
-            </div>
-            <div class="note-actions">
-                <button class="note-btn btn-download">
-                    <i class="fas fa-download"></i> Download
-                </button>
-                <button class="note-btn btn-view">
-                    <i class="fas fa-eye"></i> View Online
-                </button>
-            </div>
-        `;
-        notesContent.appendChild(noteCard);
-    });
-}
+// forceNotesContent function removed - now using checkForUploadedNotes() instead
 
 function showSubjectLevel() {
     // Hide all other levels

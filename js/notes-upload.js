@@ -36,27 +36,29 @@ function checkForUploadedNotes() {
 }
 
 function displayUploadedNote(filename) {
-    const notesContent = document.getElementById('notes-content');
-
-    // Show a message that PDF is opening
-    const messageCard = document.createElement('div');
-    messageCard.className = 'note-card';
-    messageCard.style.cssText = 'text-align: center; padding: 40px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white;';
-    messageCard.innerHTML = `
-        <div style="font-size: 48px; margin-bottom: 20px;">📄</div>
-        <h3 style="margin: 0 0 10px 0; color: white;">PDF Viewer</h3>
-        <p style="margin: 0; color: rgba(255,255,255,0.9);">PDF is opening in popup...</p>
-    `;
-    notesContent.appendChild(messageCard);
-
-    // Open PDF in popup with PDF viewer and download button
+    // Don't show any loading message in background
+    // Just open PDF directly in popup
     openPDFPopup('/uploads/' + filename, filename);
 }
 
 function displayDefaultNotes() {
-    // Don't show anything - just keep notes-display hidden
-    // This function is called when no uploaded PDF is found
-    // But we don't want to show any default notes
+    // Don't show default notes - instead go back to unit selection
+    const notesContent = document.getElementById('notes-content');
+    if (notesContent) {
+        notesContent.innerHTML = '';
+    }
+
+    // Hide notes display
+    const notesDisplay = document.getElementById('notes-display');
+    if (notesDisplay) {
+        notesDisplay.style.display = 'none';
+    }
+
+    // Show unit selection again
+    const unitSelection = document.getElementById('unit-selection');
+    if (unitSelection) {
+        unitSelection.style.display = 'block';
+    }
 }
 
 // Helper functions for note actions
@@ -218,22 +220,6 @@ function openPDFPopup(url, filename) {
         }
     });
 
-    // Push a history state for the popup (for back button support)
-    history.pushState({ popup: 'pdf' }, '', '');
-
-    // Add popstate listener to handle back button
-    const backHandler = function(event) {
-        if (document.getElementById('activePDFPopup')) {
-            event.preventDefault();
-            closePDFPopup();
-            window.removeEventListener('popstate', backHandler);
-        }
-    };
-    window.addEventListener('popstate', backHandler);
-
-    // Store the handler reference on the modal element for cleanup
-    modal._backHandler = backHandler;
-
     document.body.appendChild(modal);
     document.body.style.overflow = 'hidden'; // Prevent background scrolling
 }
@@ -242,10 +228,6 @@ function openPDFPopup(url, filename) {
 function closePDFPopup() {
     const modal = document.getElementById('activePDFPopup');
     if (modal) {
-        // Remove back button handler if exists
-        if (modal._backHandler) {
-            window.removeEventListener('popstate', modal._backHandler);
-        }
         document.body.removeChild(modal);
         document.body.style.overflow = 'auto'; // Restore scrolling
 

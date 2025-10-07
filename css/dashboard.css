@@ -140,10 +140,6 @@ main .search-container .search-btn {
     border: 1px solid #9ca3af;
 }
 
-.login-btn i {
-    font-size: 16px;
-}
-
 .header-icons {
     display: flex;
     gap: 12px;
@@ -730,27 +726,29 @@ main .search-container .search-btn {
         align-items: flex-start;
     }
 
+    .login-btn {
+        padding: 8px 12px;
+        font-size: 12px;
+    }
+
     .login-btn span {
-        display: none; /* Hide text on very small screens */
+        display: block; /* Always show text */
+        font-size: 12px;
     }
 }
 
 @media (max-width: 480px) {
     .login-btn {
-        padding: 8px 12px;
-        flex-direction: column;
-        gap: 4px;
-        font-size: 12px;
+        padding: 6px 10px;
+        font-size: 11px;
+        min-height: 36px;
     }
 
     .login-btn span {
-        display: block; /* Show text below icon */
+        display: block;
         font-size: 11px;
-        line-height: 1;
-    }
-
-    .login-btn i {
-        font-size: 14px;
+        line-height: 1.2;
+        white-space: nowrap;
     }
 }
 
@@ -887,11 +885,6 @@ main .search-container .search-btn {
     .login-btn {
         padding: 8px 12px;
         font-size: 12px;
-        gap: 6px;
-    }
-
-    .login-btn i {
-        font-size: 14px;
     }
 }
 

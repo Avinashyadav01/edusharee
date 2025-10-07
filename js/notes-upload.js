@@ -38,16 +38,8 @@ function checkForUploadedNotes() {
 function displayUploadedNote(filename) {
     const notesContent = document.getElementById('notes-content');
 
-    // Check if mobile device
-    const isMobileDevice = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent);
-
-    if (isMobileDevice) {
-        // On mobile: Open PDF directly in new tab/window (forces native PDF viewer)
-        window.open('/uploads/' + filename, '_blank');
-    } else {
-        // On desktop: Open in popup modal
-        openPDFPopup('/uploads/' + filename, filename);
-    }
+    // Always open in popup with PDF viewer and download button
+    openPDFPopup('/uploads/' + filename, filename);
 }
 
 function displayDefaultNotes() {

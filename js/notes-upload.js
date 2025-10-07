@@ -299,6 +299,24 @@ function closePDFPopup() {
         }
         document.body.removeChild(modal);
         document.body.style.overflow = 'auto'; // Restore scrolling
+
+        // Clear the notes content area to go back to unit selection
+        const notesContent = document.getElementById('notes-content');
+        if (notesContent) {
+            notesContent.innerHTML = '';
+        }
+
+        // Hide notes display and show unit selection again
+        const notesDisplay = document.getElementById('notes-display');
+        if (notesDisplay) {
+            notesDisplay.style.display = 'none';
+        }
+
+        // Show the unit selection again
+        const unitSelection = document.getElementById('unit-selection');
+        if (unitSelection) {
+            unitSelection.style.display = 'block';
+        }
     }
 }
 

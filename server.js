@@ -232,6 +232,93 @@ const server = http.createServer((req, res) => {
         return;
     }
 
+    // ===== ADMIN API ENDPOINTS FOR CRUD OPERATIONS =====
+
+    // Projects API
+    if (pathname === '/admin/api/projects' && req.method === 'POST') {
+        handleAddProject(req, res);
+        return;
+    }
+
+    if (pathname === '/admin/api/projects' && req.method === 'GET') {
+        handleGetProjects(req, res);
+        return;
+    }
+
+    if (pathname.startsWith('/admin/api/projects/') && req.method === 'DELETE') {
+        handleDeleteProject(req, res, pathname);
+        return;
+    }
+
+    // Questions API
+    if (pathname === '/admin/api/questions' && req.method === 'POST') {
+        handleAddQuestion(req, res);
+        return;
+    }
+
+    if (pathname === '/admin/api/questions' && req.method === 'GET') {
+        handleGetQuestions(req, res);
+        return;
+    }
+
+    if (pathname === '/admin/api/questions/delete' && req.method === 'POST') {
+        handleDeleteQuestion(req, res);
+        return;
+    }
+
+    // Events API
+    if (pathname === '/admin/api/events' && req.method === 'POST') {
+        handleAddEvent(req, res);
+        return;
+    }
+
+    if (pathname === '/admin/api/events' && req.method === 'GET') {
+        handleGetEvents(req, res);
+        return;
+    }
+
+    if (pathname.startsWith('/admin/api/events/') && req.method === 'DELETE') {
+        handleDeleteEvent(req, res, pathname);
+        return;
+    }
+
+    // Aspire API
+    if (pathname === '/admin/api/aspire' && req.method === 'POST') {
+        handleAddAspire(req, res);
+        return;
+    }
+
+    if (pathname === '/admin/api/aspire' && req.method === 'GET') {
+        handleGetAspire(req, res);
+        return;
+    }
+
+    if (pathname.startsWith('/admin/api/aspire/') && req.method === 'DELETE') {
+        handleDeleteAspire(req, res, pathname);
+        return;
+    }
+
+    // UPDATE APIs
+    if (pathname.startsWith('/admin/api/projects/') && req.method === 'PUT') {
+        handleUpdateProject(req, res, pathname);
+        return;
+    }
+
+    if (pathname.startsWith('/admin/api/questions/') && req.method === 'PUT') {
+        handleUpdateQuestion(req, res, pathname);
+        return;
+    }
+
+    if (pathname.startsWith('/admin/api/events/') && req.method === 'PUT') {
+        handleUpdateEvent(req, res, pathname);
+        return;
+    }
+
+    if (pathname.startsWith('/admin/api/aspire/') && req.method === 'PUT') {
+        handleUpdateAspire(req, res, pathname);
+        return;
+    }
+
     if (pathname.startsWith('/admin/delete/') && req.method === 'DELETE') {
         handleFileDeleteAPI(pathname, req, res);
         return;
@@ -388,7 +475,7 @@ function handleAdminLogin(req, res) {
             adminSessions.add(sessionToken);
 
             res.writeHead(302, {
-                'Location': '/admin/panel',
+                'Location': '/admin.html',
                 'Set-Cookie': `adminSession=${sessionToken}; Path=/; HttpOnly`
             });
             res.end();
@@ -1135,7 +1222,7 @@ function handleFileUpload(req, res) {
                     (error, result) => {
                         if (error) {
                             console.error('Cloudinary upload error:', error);
-                            res.writeHead(302, { 'Location': '/admin/panel?error=upload_failed' });
+                            res.writeHead(302, { 'Location': '/admin.html?error=upload_failed' });
                             res.end();
                             return;
                         }
@@ -1151,12 +1238,12 @@ function handleFileUpload(req, res) {
 
                         const action = (uploadAction === 'replace' && fileExists) ? 'replaced' : 'uploaded';
                         console.log('DEBUG: Upload completed, action:', action);
-                        res.writeHead(302, { 'Location': `/admin/panel?success=${action}` });
+                        res.writeHead(302, { 'Location': `/admin.html?success=${action}` });
                         res.end();
                     }
                 ).end(buffer);
             } else {
-                res.writeHead(302, { 'Location': '/admin/panel?error=no_file' });
+                res.writeHead(302, { 'Location': '/admin.html?error=no_file' });
                 res.end();
             }
         });
@@ -1466,6 +1553,337 @@ function handleFileDelete(req, res) {
             console.error('Delete error:', error);
             res.writeHead(500, { 'Content-Type': 'text/html' });
             res.end('<script>alert("Error deleting notes!"); window.location.href="/admin";</script>');
+        }
+    });
+}
+
+// ===== CRUD API HANDLERS =====
+
+// Helper function to read JSON file
+function readJSONFile(filename) {
+    try {
+        const data = fs.readFileSync(`./data/${filename}`, 'utf8');
+        return JSON.parse(data);
+    } catch (error) {
+        return [];
+    }
+}
+
+// Helper function to write JSON file
+function writeJSONFile(filename, data) {
+    fs.writeFileSync(`./data/${filename}`, JSON.stringify(data, null, 2));
+}
+
+// PROJECTS HANDLERS
+function handleAddProject(req, res) {
+    let body = '';
+    req.on('data', chunk => { body += chunk.toString(); });
+    req.on('end', () => {
+        try {
+            const project = JSON.parse(body);
+            project.id = Date.now().toString();
+            project.createdAt = new Date().toISOString();
+
+            const projects = readJSONFile('projects.json');
+            projects.push(project);
+            writeJSONFile('projects.json', projects);
+
+            res.writeHead(200, { 'Content-Type': 'application/json' });
+            res.end(JSON.stringify({ success: true, id: project.id }));
+        } catch (error) {
+            res.writeHead(500, { 'Content-Type': 'application/json' });
+            res.end(JSON.stringify({ error: error.message }));
+        }
+    });
+}
+
+function handleGetProjects(req, res) {
+    try {
+        const projects = readJSONFile('projects.json');
+        res.writeHead(200, { 'Content-Type': 'application/json' });
+        res.end(JSON.stringify(projects));
+    } catch (error) {
+        res.writeHead(500, { 'Content-Type': 'application/json' });
+        res.end(JSON.stringify({ error: error.message }));
+    }
+}
+
+function handleDeleteProject(req, res, pathname) {
+    try {
+        const id = pathname.split('/').pop();
+        let projects = readJSONFile('projects.json');
+        projects = projects.filter(p => p.id !== id);
+        writeJSONFile('projects.json', projects);
+
+        res.writeHead(200, { 'Content-Type': 'application/json' });
+        res.end(JSON.stringify({ success: true }));
+    } catch (error) {
+        res.writeHead(500, { 'Content-Type': 'application/json' });
+        res.end(JSON.stringify({ error: error.message }));
+    }
+}
+
+// QUESTIONS HANDLERS
+function handleAddQuestion(req, res) {
+    let body = '';
+    req.on('data', chunk => { body += chunk.toString(); });
+    req.on('end', () => {
+        try {
+            const question = JSON.parse(body);
+            question.id = Date.now().toString();
+            question.createdAt = new Date().toISOString();
+
+            const questions = readJSONFile('questions.json');
+            questions.push(question);
+            writeJSONFile('questions.json', questions);
+
+            res.writeHead(200, { 'Content-Type': 'application/json' });
+            res.end(JSON.stringify({ success: true, id: question.id }));
+        } catch (error) {
+            res.writeHead(500, { 'Content-Type': 'application/json' });
+            res.end(JSON.stringify({ error: error.message }));
+        }
+    });
+}
+
+function handleGetQuestions(req, res) {
+    try {
+        const questions = readJSONFile('questions.json');
+        res.writeHead(200, { 'Content-Type': 'application/json' });
+        res.end(JSON.stringify(questions));
+    } catch (error) {
+        res.writeHead(500, { 'Content-Type': 'application/json' });
+        res.end(JSON.stringify({ error: error.message }));
+    }
+}
+
+function handleDeleteQuestion(req, res) {
+    let body = '';
+    req.on('data', chunk => { body += chunk.toString(); });
+    req.on('end', () => {
+        try {
+            const criteria = JSON.parse(body);
+            let questions = readJSONFile('questions.json');
+
+            // Filter based on provided criteria
+            questions = questions.filter(q => {
+                if (criteria.course && q.course !== criteria.course) return true;
+                if (criteria.subject && q.subject !== criteria.subject) return true;
+                if (criteria.unit && q.unit !== criteria.unit) return true;
+                if (criteria.question && q.question !== criteria.question) return true;
+                return false;
+            });
+
+            writeJSONFile('questions.json', questions);
+
+            res.writeHead(200, { 'Content-Type': 'application/json' });
+            res.end(JSON.stringify({ success: true }));
+        } catch (error) {
+            res.writeHead(500, { 'Content-Type': 'application/json' });
+            res.end(JSON.stringify({ error: error.message }));
+        }
+    });
+}
+
+// EVENTS HANDLERS
+function handleAddEvent(req, res) {
+    let body = '';
+    req.on('data', chunk => { body += chunk.toString(); });
+    req.on('end', () => {
+        try {
+            const event = JSON.parse(body);
+            event.id = Date.now().toString();
+            event.createdAt = new Date().toISOString();
+
+            const events = readJSONFile('events.json');
+            events.push(event);
+            writeJSONFile('events.json', events);
+
+            res.writeHead(200, { 'Content-Type': 'application/json' });
+            res.end(JSON.stringify({ success: true, id: event.id }));
+        } catch (error) {
+            res.writeHead(500, { 'Content-Type': 'application/json' });
+            res.end(JSON.stringify({ error: error.message }));
+        }
+    });
+}
+
+function handleGetEvents(req, res) {
+    try {
+        const events = readJSONFile('events.json');
+        res.writeHead(200, { 'Content-Type': 'application/json' });
+        res.end(JSON.stringify(events));
+    } catch (error) {
+        res.writeHead(500, { 'Content-Type': 'application/json' });
+        res.end(JSON.stringify({ error: error.message }));
+    }
+}
+
+function handleDeleteEvent(req, res, pathname) {
+    try {
+        const id = pathname.split('/').pop();
+        let events = readJSONFile('events.json');
+        events = events.filter(e => e.id !== id);
+        writeJSONFile('events.json', events);
+
+        res.writeHead(200, { 'Content-Type': 'application/json' });
+        res.end(JSON.stringify({ success: true }));
+    } catch (error) {
+        res.writeHead(500, { 'Content-Type': 'application/json' });
+        res.end(JSON.stringify({ error: error.message }));
+    }
+}
+
+// ASPIRE HANDLERS
+function handleAddAspire(req, res) {
+    let body = '';
+    req.on('data', chunk => { body += chunk.toString(); });
+    req.on('end', () => {
+        try {
+            const roadmap = JSON.parse(body);
+            roadmap.id = Date.now().toString();
+            roadmap.createdAt = new Date().toISOString();
+
+            const aspire = readJSONFile('aspire.json');
+            aspire.push(roadmap);
+            writeJSONFile('aspire.json', aspire);
+
+            res.writeHead(200, { 'Content-Type': 'application/json' });
+            res.end(JSON.stringify({ success: true, id: roadmap.id }));
+        } catch (error) {
+            res.writeHead(500, { 'Content-Type': 'application/json' });
+            res.end(JSON.stringify({ error: error.message }));
+        }
+    });
+}
+
+function handleGetAspire(req, res) {
+    try {
+        const aspire = readJSONFile('aspire.json');
+        res.writeHead(200, { 'Content-Type': 'application/json' });
+        res.end(JSON.stringify(aspire));
+    } catch (error) {
+        res.writeHead(500, { 'Content-Type': 'application/json' });
+        res.end(JSON.stringify({ error: error.message }));
+    }
+}
+
+function handleDeleteAspire(req, res, pathname) {
+    try {
+        const id = pathname.split('/').pop();
+        let aspire = readJSONFile('aspire.json');
+        aspire = aspire.filter(a => a.id !== id);
+        writeJSONFile('aspire.json', aspire);
+
+        res.writeHead(200, { 'Content-Type': 'application/json' });
+        res.end(JSON.stringify({ success: true }));
+    } catch (error) {
+        res.writeHead(500, { 'Content-Type': 'application/json' });
+        res.end(JSON.stringify({ error: error.message }));
+    }
+}
+
+// UPDATE HANDLERS
+function handleUpdateProject(req, res, pathname) {
+    let body = '';
+    req.on('data', chunk => { body += chunk.toString(); });
+    req.on('end', () => {
+        try {
+            const id = pathname.split('/').pop();
+            const updatedData = JSON.parse(body);
+            let projects = readJSONFile('projects.json');
+
+            const index = projects.findIndex(p => p.id === id);
+            if (index !== -1) {
+                projects[index] = { ...projects[index], ...updatedData, id, updatedAt: new Date().toISOString() };
+                writeJSONFile('projects.json', projects);
+                res.writeHead(200, { 'Content-Type': 'application/json' });
+                res.end(JSON.stringify({ success: true }));
+            } else {
+                res.writeHead(404, { 'Content-Type': 'application/json' });
+                res.end(JSON.stringify({ error: 'Project not found' }));
+            }
+        } catch (error) {
+            res.writeHead(500, { 'Content-Type': 'application/json' });
+            res.end(JSON.stringify({ error: error.message }));
+        }
+    });
+}
+
+function handleUpdateQuestion(req, res, pathname) {
+    let body = '';
+    req.on('data', chunk => { body += chunk.toString(); });
+    req.on('end', () => {
+        try {
+            const id = pathname.split('/').pop();
+            const updatedData = JSON.parse(body);
+            let questions = readJSONFile('questions.json');
+
+            const index = questions.findIndex(q => q.id === id);
+            if (index !== -1) {
+                questions[index] = { ...questions[index], ...updatedData, id, updatedAt: new Date().toISOString() };
+                writeJSONFile('questions.json', questions);
+                res.writeHead(200, { 'Content-Type': 'application/json' });
+                res.end(JSON.stringify({ success: true }));
+            } else {
+                res.writeHead(404, { 'Content-Type': 'application/json' });
+                res.end(JSON.stringify({ error: 'Question not found' }));
+            }
+        } catch (error) {
+            res.writeHead(500, { 'Content-Type': 'application/json' });
+            res.end(JSON.stringify({ error: error.message }));
+        }
+    });
+}
+
+function handleUpdateEvent(req, res, pathname) {
+    let body = '';
+    req.on('data', chunk => { body += chunk.toString(); });
+    req.on('end', () => {
+        try {
+            const id = pathname.split('/').pop();
+            const updatedData = JSON.parse(body);
+            let events = readJSONFile('events.json');
+
+            const index = events.findIndex(e => e.id === id);
+            if (index !== -1) {
+                events[index] = { ...events[index], ...updatedData, id, updatedAt: new Date().toISOString() };
+                writeJSONFile('events.json', events);
+                res.writeHead(200, { 'Content-Type': 'application/json' });
+                res.end(JSON.stringify({ success: true }));
+            } else {
+                res.writeHead(404, { 'Content-Type': 'application/json' });
+                res.end(JSON.stringify({ error: 'Event not found' }));
+            }
+        } catch (error) {
+            res.writeHead(500, { 'Content-Type': 'application/json' });
+            res.end(JSON.stringify({ error: error.message }));
+        }
+    });
+}
+
+function handleUpdateAspire(req, res, pathname) {
+    let body = '';
+    req.on('data', chunk => { body += chunk.toString(); });
+    req.on('end', () => {
+        try {
+            const id = pathname.split('/').pop();
+            const updatedData = JSON.parse(body);
+            let aspire = readJSONFile('aspire.json');
+
+            const index = aspire.findIndex(a => a.id === id);
+            if (index !== -1) {
+                aspire[index] = { ...aspire[index], ...updatedData, id, updatedAt: new Date().toISOString() };
+                writeJSONFile('aspire.json', aspire);
+                res.writeHead(200, { 'Content-Type': 'application/json' });
+                res.end(JSON.stringify({ success: true }));
+            } else {
+                res.writeHead(404, { 'Content-Type': 'application/json' });
+                res.end(JSON.stringify({ error: 'Roadmap not found' }));
+            }
+        } catch (error) {
+            res.writeHead(500, { 'Content-Type': 'application/json' });
+            res.end(JSON.stringify({ error: error.message }));
         }
     });
 }

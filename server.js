@@ -238,7 +238,7 @@ const server = http.createServer((req, res) => {
     }
 
     // Serve the new admin dashboard - require authentication
-    if (pathname === '/admin.htm') {
+    if (pathname === '/admin.html') {
         // Check for admin session
         const cookies = req.headers.cookie;
         const sessionToken = cookies?.split('adminSession=')[1]?.split(';')[0];

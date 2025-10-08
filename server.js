@@ -15,7 +15,7 @@ cloudinary.config({
 });
 
 // Admin credentials (you can change this password)
-const ADMIN_PASSWORD = 'AVINAShSATYAM7';
+const ADMIN_PASSWORD = 'SATYAM777';
 let adminSessions = new Set();
 
 // Analytics and monitoring data
@@ -237,8 +237,20 @@ const server = http.createServer((req, res) => {
         return;
     }
 
-    // Serve the new admin dashboard
+    // Serve the new admin dashboard - require authentication
     if (pathname === '/admin.html') {
+        // Check for admin session
+        const cookies = parseCookies(req.headers.cookie || '');
+        const sessionId = cookies.admin_session;
+
+        if (!sessionId || !adminSessions.has(sessionId)) {
+            // No valid session - redirect to admin login
+            res.writeHead(302, { 'Location': '/admin' });
+            res.end();
+            return;
+        }
+
+        // Valid session - serve admin dashboard
         fs.readFile('./admin.html', (error, content) => {
             if (error) {
                 res.writeHead(404);

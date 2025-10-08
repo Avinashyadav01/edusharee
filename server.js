@@ -3,8 +3,16 @@ const fs = require('fs');
 const path = require('path');
 const url = require('url');
 const querystring = require('querystring');
+const cloudinary = require('cloudinary').v2;
 
 const port = process.env.PORT || 3005;
+
+// Cloudinary Configuration
+cloudinary.config({
+    cloud_name: process.env.CLOUDINARY_CLOUD_NAME || 'daxenphv6',
+    api_key: process.env.CLOUDINARY_API_KEY || '324113858182165',
+    api_secret: process.env.CLOUDINARY_API_SECRET || '0d9azlGrE'
+});
 
 // Admin credentials (you can change this password)
 const ADMIN_PASSWORD = 'AVINAShSATYAM7';
@@ -1100,15 +1108,41 @@ function handleFileUpload(req, res) {
                 console.log('- uploadAction:', uploadAction);
                 console.log('- fileExists:', fileExists);
 
-                // Proceed with upload
-                console.log('DEBUG: Proceeding with upload');
+                // Proceed with upload to Cloudinary
+                console.log('DEBUG: Uploading to Cloudinary');
                 const buffer = Buffer.from(files.pdfFile.content, 'binary');
-                fs.writeFileSync(filePath, buffer);
 
-                const action = (uploadAction === 'replace' && fileExists) ? 'replaced' : 'uploaded';
-                console.log('DEBUG: Upload completed, action:', action);
-                res.writeHead(302, { 'Location': `/admin/panel?success=${action}` });
-                res.end();
+                // Upload to Cloudinary
+                cloudinary.uploader.upload_stream(
+                    {
+                        resource_type: 'raw',
+                        public_id: `edushare/pdfs/${filename.replace('.pdf', '')}`,
+                        overwrite: (uploadAction === 'replace'),
+                        format: 'pdf'
+                    },
+                    (error, result) => {
+                        if (error) {
+                            console.error('Cloudinary upload error:', error);
+                            res.writeHead(302, { 'Location': '/admin/panel?error=upload_failed' });
+                            res.end();
+                            return;
+                        }
+
+                        console.log('DEBUG: Cloudinary upload successful:', result.secure_url);
+
+                        // Also save locally as backup (optional, for existing PDFs compatibility)
+                        try {
+                            fs.writeFileSync(filePath, buffer);
+                        } catch (err) {
+                            console.log('Local save skipped (not critical):', err.message);
+                        }
+
+                        const action = (uploadAction === 'replace' && fileExists) ? 'replaced' : 'uploaded';
+                        console.log('DEBUG: Upload completed, action:', action);
+                        res.writeHead(302, { 'Location': `/admin/panel?success=${action}` });
+                        res.end();
+                    }
+                ).end(buffer);
             } else {
                 res.writeHead(302, { 'Location': '/admin/panel?error=no_file' });
                 res.end();

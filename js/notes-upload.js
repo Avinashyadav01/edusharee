@@ -12,33 +12,46 @@ function checkForUploadedNotes() {
     console.log('DEBUG: selectedSubject:', selectedSubject);
     console.log('DEBUG: selectedUnit:', selectedUnit);
     console.log('DEBUG: unitNumber:', unitNumber);
-    console.log('DEBUG: Full URL being fetched:', '/uploads/' + expectedFilename);
 
-    // Try to fetch the uploaded file
-    fetch('/uploads/' + expectedFilename)
+    // Try Cloudinary first, then fall back to local uploads
+    const cloudinaryUrl = `https://res.cloudinary.com/daxenphv6/raw/upload/edushare/pdfs/${expectedFilename.replace('.pdf', '')}.pdf`;
+    const localUrl = '/uploads/' + expectedFilename;
+
+    console.log('DEBUG: Trying Cloudinary URL:', cloudinaryUrl);
+
+    // Try Cloudinary first
+    fetch(cloudinaryUrl)
         .then(response => {
-            console.log('DEBUG: Fetch response status:', response.status);
             if (response.ok) {
-                // File exists, show it
-                console.log('DEBUG: File found! Displaying uploaded note');
-                displayUploadedNote(expectedFilename);
+                console.log('DEBUG: File found on Cloudinary!');
+                displayUploadedNote(cloudinaryUrl, true);
             } else {
-                // File doesn't exist, show default notes
-                console.log('DEBUG: File not found, showing default notes');
+                // Try local uploads as fallback
+                console.log('DEBUG: Not on Cloudinary, trying local...');
+                return fetch(localUrl);
+            }
+        })
+        .then(response => {
+            if (response && response.ok) {
+                console.log('DEBUG: File found locally!');
+                displayUploadedNote(localUrl, false);
+            } else if (response) {
+                console.log('DEBUG: File not found anywhere');
                 displayDefaultNotes();
             }
         })
         .catch((error) => {
-            // Error fetching, show default notes
             console.log('DEBUG: Error fetching file:', error);
             displayDefaultNotes();
         });
 }
 
-function displayUploadedNote(filename) {
+function displayUploadedNote(url, isCloudinary) {
     // Don't show any loading message in background
     // Just open PDF directly in popup
-    openPDFPopup('/uploads/' + filename, filename);
+    // Extract filename from URL for display
+    const filename = url.split('/').pop();
+    openPDFPopup(url, filename);
 }
 
 function displayDefaultNotes() {

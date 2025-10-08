@@ -240,10 +240,10 @@ const server = http.createServer((req, res) => {
     // Serve the new admin dashboard - require authentication
     if (pathname === '/admin.html') {
         // Check for admin session
-        const cookies = parseCookies(req.headers.cookie || '');
-        const sessionId = cookies.admin_session;
+        const cookies = req.headers.cookie;
+        const sessionToken = cookies?.split('adminSession=')[1]?.split(';')[0];
 
-        if (!sessionId || !adminSessions.has(sessionId)) {
+        if (!sessionToken || !adminSessions.has(sessionToken)) {
             // No valid session - redirect to admin login
             res.writeHead(302, { 'Location': '/admin' });
             res.end();

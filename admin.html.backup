@@ -1,0 +1,969 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Panel - EduHub</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #f5f7fa;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px 40px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        .header h1 {
+            font-size: 28px;
+            margin-bottom: 5px;
+        }
+
+        .header p {
+            opacity: 0.9;
+            font-size: 14px;
+        }
+
+        .nav-tabs {
+            background: white;
+            padding: 0 40px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+            display: flex;
+            gap: 10px;
+            overflow-x: auto;
+        }
+
+        .tab-btn {
+            padding: 15px 25px;
+            border: none;
+            background: none;
+            cursor: pointer;
+            font-size: 15px;
+            color: #666;
+            border-bottom: 3px solid transparent;
+            transition: all 0.3s;
+            white-space: nowrap;
+        }
+
+        .tab-btn:hover {
+            color: #667eea;
+        }
+
+        .tab-btn.active {
+            color: #667eea;
+            border-bottom-color: #667eea;
+            font-weight: 600;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 30px auto;
+            padding: 0 40px;
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .card {
+            background: white;
+            border-radius: 12px;
+            padding: 30px;
+            margin-bottom: 25px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+        }
+
+        .card h2 {
+            font-size: 22px;
+            margin-bottom: 20px;
+            color: #333;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #444;
+            font-size: 14px;
+        }
+
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #e1e8ed;
+            border-radius: 8px;
+            font-size: 14px;
+            transition: border-color 0.3s;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .form-group textarea {
+            min-height: 120px;
+            resize: vertical;
+        }
+
+        .btn {
+            padding: 12px 30px;
+            border: none;
+            border-radius: 8px;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-danger {
+            background: #dc3545;
+            color: white;
+        }
+
+        .btn-danger:hover {
+            background: #c82333;
+        }
+
+        .btn-success {
+            background: #28a745;
+            color: white;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+            text-align: center;
+        }
+
+        .stat-card .icon {
+            font-size: 40px;
+            margin-bottom: 15px;
+        }
+
+        .stat-card .number {
+            font-size: 32px;
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 5px;
+        }
+
+        .stat-card .label {
+            color: #666;
+            font-size: 14px;
+        }
+
+        .file-list {
+            margin-top: 20px;
+        }
+
+        .file-item {
+            padding: 15px;
+            border-bottom: 1px solid #f0f0f0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .file-item:last-child {
+            border-bottom: none;
+        }
+
+        .file-info {
+            flex: 1;
+        }
+
+        .file-name {
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 5px;
+        }
+
+        .file-meta {
+            font-size: 13px;
+            color: #999;
+        }
+
+        .alert {
+            padding: 15px 20px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+
+        .alert-success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+
+        .alert-error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+
+        .grid-2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        @media (max-width: 768px) {
+            .grid-2 {
+                grid-template-columns: 1fr;
+            }
+
+            .container {
+                padding: 0 20px;
+            }
+
+            .header {
+                padding: 20px;
+            }
+
+            .nav-tabs {
+                padding: 0 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1><i class="fas fa-graduation-cap"></i> EduHub Admin Panel</h1>
+        <p>Manage all content, users, and system settings</p>
+    </div>
+
+    <div class="nav-tabs">
+        <button class="tab-btn active" onclick="switchTab('dashboard')">
+            <i class="fas fa-chart-line"></i> Dashboard
+        </button>
+        <button class="tab-btn" onclick="switchTab('notes')">
+            <i class="fas fa-book"></i> Notes
+        </button>
+        <button class="tab-btn" onclick="switchTab('projects')">
+            <i class="fas fa-lightbulb"></i> Projects
+        </button>
+        <button class="tab-btn" onclick="switchTab('questions')">
+            <i class="fas fa-question-circle"></i> Questions
+        </button>
+        <button class="tab-btn" onclick="switchTab('events')">
+            <i class="fas fa-calendar-alt"></i> Events
+        </button>
+        <button class="tab-btn" onclick="switchTab('aspire')">
+            <i class="fas fa-rocket"></i> Aspire
+        </button>
+        <button class="tab-btn" onclick="switchTab('settings')">
+            <i class="fas fa-cog"></i> Settings
+        </button>
+    </div>
+
+    <div class="container">
+        <!-- Dashboard Tab -->
+        <div id="dashboard-tab" class="tab-content active">
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="icon">📚</div>
+                    <div class="number" id="total-notes">0</div>
+                    <div class="label">Total Notes</div>
+                </div>
+                <div class="stat-card">
+                    <div class="icon">💡</div>
+                    <div class="number" id="total-projects">0</div>
+                    <div class="label">Total Projects</div>
+                </div>
+                <div class="stat-card">
+                    <div class="icon">❓</div>
+                    <div class="number" id="total-questions">0</div>
+                    <div class="label">Total Questions</div>
+                </div>
+                <div class="stat-card">
+                    <div class="icon">📅</div>
+                    <div class="number" id="total-events">0</div>
+                    <div class="label">Total Events</div>
+                </div>
+            </div>
+
+            <!-- Live Activity Stats -->
+            <h3 style="margin: 30px 0 20px 0; color: #333; font-size: 20px;">
+                <i class="fas fa-chart-line"></i> Live Activity (Last 24 Hours)
+            </h3>
+            <div class="stats-grid">
+                <div class="stat-card" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white;">
+                    <div class="icon">👥</div>
+                    <div class="number" id="active-users" style="color: white;">0</div>
+                    <div class="label" style="color: rgba(255,255,255,0.9);">Active Users Now</div>
+                </div>
+                <div class="stat-card" style="background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%); color: white;">
+                    <div class="icon">⬇️</div>
+                    <div class="number" id="today-downloads" style="color: white;">0</div>
+                    <div class="label" style="color: rgba(255,255,255,0.9);">Downloads Today</div>
+                </div>
+                <div class="stat-card" style="background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%); color: white;">
+                    <div class="icon">👁️</div>
+                    <div class="number" id="visitors-24h" style="color: white;">0</div>
+                    <div class="label" style="color: rgba(255,255,255,0.9);">Visitors (24h)</div>
+                </div>
+            </div>
+
+            <div class="card">
+                <h2><i class="fas fa-chart-bar"></i> System Overview</h2>
+                <p>Welcome to EduHub Admin Panel. Select a tab above to manage content.</p>
+            </div>
+        </div>
+
+        <!-- Notes Tab -->
+        <div id="notes-tab" class="tab-content">
+            <!-- Upload Notes Section -->
+            <div class="card">
+                <h2><i class="fas fa-upload"></i> Upload Notes</h2>
+                <form id="notes-form" action="/admin/upload" method="POST" enctype="multipart/form-data">
+                    <div class="grid-2">
+                        <div class="form-group">
+                            <label>Course</label>
+                            <select name="course" required>
+                                <option value="bca">BCA</option>
+                                <option value="mca">MCA</option>
+                                <option value="bba">BBA</option>
+                                <option value="mba">MBA</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Year</label>
+                            <select name="year" required>
+                                <option value="1">Year 1</option>
+                                <option value="2">Year 2</option>
+                                <option value="3">Year 3</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="grid-2">
+                        <div class="form-group">
+                            <label>Semester</label>
+                            <select name="semester" required>
+                                <option value="1">Semester 1</option>
+                                <option value="2">Semester 2</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Subject</label>
+                            <select name="subject" required>
+                                <option value="Programming in C">Programming in C</option>
+                                <option value="Mathematics">Mathematics</option>
+                                <option value="Operating System">Operating System</option>
+                                <option value="Database Management System">Database Management System</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>Unit Number</label>
+                        <select name="unit" required>
+                            <option value="1">Unit 1</option>
+                            <option value="2">Unit 2</option>
+                            <option value="3">Unit 3</option>
+                            <option value="4">Unit 4</option>
+                            <option value="5">Unit 5</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Upload Action</label>
+                        <select name="action" required style="border: 2px solid #667eea; background: #f0f4ff;">
+                            <option value="add">➕ Add New Notes</option>
+                            <option value="replace">🔄 Replace Existing Notes</option>
+                        </select>
+                        <small style="color: #666; display: block; margin-top: 5px;">
+                            <strong>Add New:</strong> Will not overwrite existing notes<br>
+                            <strong>Replace:</strong> Will overwrite if notes already exist
+                        </small>
+                    </div>
+                    <div class="form-group">
+                        <label>PDF File</label>
+                        <input type="file" name="pdfFile" accept=".pdf" required>
+                    </div>
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fas fa-upload"></i> Upload Notes
+                    </button>
+                </form>
+            </div>
+
+            <!-- Delete Notes Section -->
+            <div class="card" style="border-left: 4px solid #dc3545;">
+                <h2><i class="fas fa-trash"></i> Delete Notes</h2>
+                <form action="/admin/delete" method="POST">
+                    <div class="grid-2">
+                        <div class="form-group">
+                            <label>Course</label>
+                            <select name="course" required>
+                                <option value="bca">BCA</option>
+                                <option value="mca">MCA</option>
+                                <option value="bba">BBA</option>
+                                <option value="mba">MBA</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Year</label>
+                            <select name="year" required>
+                                <option value="1">Year 1</option>
+                                <option value="2">Year 2</option>
+                                <option value="3">Year 3</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="grid-2">
+                        <div class="form-group">
+                            <label>Semester</label>
+                            <select name="semester" required>
+                                <option value="1">Semester 1</option>
+                                <option value="2">Semester 2</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Subject</label>
+                            <select name="subject" required>
+                                <option value="Programming in C">Programming in C</option>
+                                <option value="Mathematics">Mathematics</option>
+                                <option value="Operating System">Operating System</option>
+                                <option value="Database Management System">Database Management System</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>Unit Number</label>
+                        <select name="unit" required>
+                            <option value="1">Unit 1</option>
+                            <option value="2">Unit 2</option>
+                            <option value="3">Unit 3</option>
+                            <option value="4">Unit 4</option>
+                            <option value="5">Unit 5</option>
+                        </select>
+                    </div>
+                    <button type="submit" class="btn btn-danger" onclick="return confirm('⚠️ Are you sure you want to delete this note?')">
+                        <i class="fas fa-trash"></i> Delete Notes
+                    </button>
+                </form>
+            </div>
+        </div>
+
+        <!-- Projects Tab -->
+        <div id="projects-tab" class="tab-content">
+            <div class="card">
+                <h2><i class="fas fa-plus"></i> Add Project</h2>
+                <form id="project-form">
+                    <div class="form-group">
+                        <label>Project Title</label>
+                        <input type="text" name="title" placeholder="e.g., Calculator App" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Course</label>
+                        <select name="course" required>
+                            <option value="bca">BCA</option>
+                            <option value="mca">MCA</option>
+                            <option value="bba">BBA</option>
+                            <option value="mba">MBA</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Description</label>
+                        <textarea name="description" placeholder="Describe the project in detail..." required></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label>Technologies (comma-separated)</label>
+                        <input type="text" name="tags" placeholder="e.g., HTML, CSS, JavaScript" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Difficulty</label>
+                        <select name="difficulty" required>
+                            <option value="easy">Easy</option>
+                            <option value="medium">Medium</option>
+                            <option value="hard">Hard</option>
+                        </select>
+                    </div>
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fas fa-plus"></i> Add Project
+                    </button>
+                </form>
+            </div>
+        </div>
+
+        <!-- Questions Tab -->
+        <div id="questions-tab" class="tab-content">
+            <div class="card">
+                <h2><i class="fas fa-plus"></i> Add Question</h2>
+                <form id="question-form">
+                    <div class="grid-2">
+                        <div class="form-group">
+                            <label>Course</label>
+                            <select name="course" required>
+                                <option value="bca">BCA</option>
+                                <option value="mca">MCA</option>
+                                <option value="bba">BBA</option>
+                                <option value="mba">MBA</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Year</label>
+                            <select name="year" required>
+                                <option value="1">Year 1</option>
+                                <option value="2">Year 2</option>
+                                <option value="3">Year 3</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="grid-2">
+                        <div class="form-group">
+                            <label>Semester</label>
+                            <select name="semester" required>
+                                <option value="1">Semester 1</option>
+                                <option value="2">Semester 2</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Subject</label>
+                            <input type="text" name="subject" placeholder="e.g., Programming in C" required>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>Unit</label>
+                        <input type="text" name="unit" placeholder="e.g., Introduction to C" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Question</label>
+                        <textarea name="question" placeholder="Enter the question..." required></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label>Marks</label>
+                        <input type="number" name="marks" placeholder="e.g., 10" min="1" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Upload Action</label>
+                        <select name="action" required style="border: 2px solid #667eea; background: #f0f4ff;">
+                            <option value="add">➕ Add New Question</option>
+                            <option value="replace">🔄 Replace Existing Question</option>
+                        </select>
+                        <small style="color: #666; display: block; margin-top: 5px;">
+                            <strong>Add New:</strong> Add this as a new question<br>
+                            <strong>Replace:</strong> Replace existing question with same details
+                        </small>
+                    </div>
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fas fa-plus"></i> Add Question
+                    </button>
+                </form>
+            </div>
+
+            <!-- Delete Question Section -->
+            <div class="card" style="border-left: 4px solid #dc3545;">
+                <h2><i class="fas fa-trash"></i> Delete Question</h2>
+                <form id="delete-question-form">
+                    <div class="alert" style="background: #fff3cd; color: #856404; border: 1px solid #ffeaa7;">
+                        <strong>Note:</strong> This will delete the specific question based on the criteria below.
+                    </div>
+                    <div class="grid-2">
+                        <div class="form-group">
+                            <label>Course</label>
+                            <select name="course" required>
+                                <option value="bca">BCA</option>
+                                <option value="mca">MCA</option>
+                                <option value="bba">BBA</option>
+                                <option value="mba">MBA</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Subject</label>
+                            <input type="text" name="subject" placeholder="e.g., Programming in C" required>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>Unit</label>
+                        <input type="text" name="unit" placeholder="e.g., Introduction to C" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Question Text (to identify which question to delete)</label>
+                        <textarea name="question" placeholder="Enter the exact question text..." required></textarea>
+                    </div>
+                    <button type="submit" class="btn btn-danger" onclick="return confirm('⚠️ Are you sure you want to delete this question?')">
+                        <i class="fas fa-trash"></i> Delete Question
+                    </button>
+                </form>
+            </div>
+        </div>
+
+        <!-- Events Tab -->
+        <div id="events-tab" class="tab-content">
+            <div class="card">
+                <h2><i class="fas fa-plus"></i> Add Event</h2>
+                <form id="event-form">
+                    <div class="form-group">
+                        <label>Event Type</label>
+                        <select name="type" required>
+                            <option value="exams">Exam</option>
+                            <option value="sports">Sports</option>
+                            <option value="notices">Notice</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Title</label>
+                        <input type="text" name="title" placeholder="e.g., Mid-Semester Exam" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Date</label>
+                        <input type="date" name="date" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Description</label>
+                        <textarea name="description" placeholder="Event details..." required></textarea>
+                    </div>
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fas fa-plus"></i> Add Event
+                    </button>
+                </form>
+            </div>
+        </div>
+
+        <!-- Aspire Tab -->
+        <div id="aspire-tab" class="tab-content">
+            <div class="card">
+                <h2><i class="fas fa-plus"></i> Add Roadmap</h2>
+                <form id="aspire-form">
+                    <div class="form-group">
+                        <label>Technology</label>
+                        <input type="text" name="tech" placeholder="e.g., Python, Java, React" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Title</label>
+                        <input type="text" name="title" placeholder="e.g., Python Development Roadmap" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Description</label>
+                        <textarea name="description" placeholder="Roadmap overview..." required></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label>Roadmap Levels (JSON format)</label>
+                        <textarea name="levels" placeholder='[{"title":"Beginner","description":"Start here","skills":["Basics"],"careers":["Junior Dev"]}]' required></textarea>
+                    </div>
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fas fa-plus"></i> Add Roadmap
+                    </button>
+                </form>
+            </div>
+        </div>
+
+        <!-- Settings Tab -->
+        <div id="settings-tab" class="tab-content">
+            <div class="card">
+                <h2><i class="fas fa-key"></i> Change Password</h2>
+                <form id="password-form">
+                    <div class="form-group">
+                        <label>Current Password</label>
+                        <input type="password" name="currentPassword" required>
+                    </div>
+                    <div class="form-group">
+                        <label>New Password</label>
+                        <input type="password" name="newPassword" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Confirm New Password</label>
+                        <input type="password" name="confirmPassword" required>
+                    </div>
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fas fa-save"></i> Update Password
+                    </button>
+                </form>
+            </div>
+
+            <div class="card">
+                <h2><i class="fas fa-sign-out-alt"></i> Logout</h2>
+                <p>End your admin session and return to the main portal.</p>
+                <button onclick="logout()" class="btn btn-danger">
+                    <i class="fas fa-sign-out-alt"></i> Logout
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function switchTab(tabName) {
+            // Hide all tabs
+            document.querySelectorAll('.tab-content').forEach(tab => {
+                tab.classList.remove('active');
+            });
+
+            // Remove active from all buttons
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+
+            // Show selected tab
+            document.getElementById(tabName + '-tab').classList.add('active');
+            event.target.classList.add('active');
+        }
+
+        function logout() {
+            if (confirm('Are you sure you want to logout?')) {
+                window.location.href = '/';
+            }
+        }
+
+        // ===== FORM SUBMISSION HANDLERS =====
+
+        // Projects Form
+        document.getElementById('project-form')?.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const formData = new FormData(e.target);
+            const data = Object.fromEntries(formData);
+
+            try {
+                const response = await fetch('/admin/api/projects', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(data)
+                });
+
+                if (response.ok) {
+                    alert('✅ Project added successfully!');
+                    e.target.reset();
+                    loadProjects();
+                } else {
+                    alert('❌ Failed to add project');
+                }
+            } catch (error) {
+                alert('❌ Error: ' + error.message);
+            }
+        });
+
+        // Questions Form
+        document.getElementById('question-form')?.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const formData = new FormData(e.target);
+            const data = Object.fromEntries(formData);
+
+            try {
+                const response = await fetch('/admin/api/questions', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(data)
+                });
+
+                if (response.ok) {
+                    alert('✅ Question added successfully!');
+                    e.target.reset();
+                    loadQuestions();
+                } else {
+                    alert('❌ Failed to add question');
+                }
+            } catch (error) {
+                alert('❌ Error: ' + error.message);
+            }
+        });
+
+        // Events Form
+        document.getElementById('event-form')?.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const formData = new FormData(e.target);
+            const data = Object.fromEntries(formData);
+
+            try {
+                const response = await fetch('/admin/api/events', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(data)
+                });
+
+                if (response.ok) {
+                    alert('✅ Event added successfully!');
+                    e.target.reset();
+                    loadEvents();
+                } else {
+                    alert('❌ Failed to add event');
+                }
+            } catch (error) {
+                alert('❌ Error: ' + error.message);
+            }
+        });
+
+        // Aspire Form
+        document.getElementById('aspire-form')?.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const formData = new FormData(e.target);
+            const data = Object.fromEntries(formData);
+
+            // Parse JSON levels
+            try {
+                data.levels = JSON.parse(data.levels);
+            } catch (err) {
+                alert('❌ Invalid JSON format in levels field');
+                return;
+            }
+
+            try {
+                const response = await fetch('/admin/api/aspire', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(data)
+                });
+
+                if (response.ok) {
+                    alert('✅ Roadmap added successfully!');
+                    e.target.reset();
+                    loadAspire();
+                } else {
+                    alert('❌ Failed to add roadmap');
+                }
+            } catch (error) {
+                alert('❌ Error: ' + error.message);
+            }
+        });
+
+        // Delete Question Form
+        document.getElementById('delete-question-form')?.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const formData = new FormData(e.target);
+            const data = Object.fromEntries(formData);
+
+            if (!confirm('Are you sure you want to delete this question?')) {
+                return;
+            }
+
+            try {
+                const response = await fetch('/admin/api/questions/delete', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(data)
+                });
+
+                if (response.ok) {
+                    alert('✅ Question deleted successfully!');
+                    e.target.reset();
+                    loadQuestions();
+                } else {
+                    alert('❌ Failed to delete question');
+                }
+            } catch (error) {
+                alert('❌ Error: ' + error.message);
+            }
+        });
+
+        // ===== DATA LOADING FUNCTIONS =====
+
+        async function loadProjects() {
+            // Placeholder - will load and display projects list
+            console.log('Loading projects...');
+        }
+
+        async function loadQuestions() {
+            // Placeholder - will load and display questions list
+            console.log('Loading questions...');
+        }
+
+        async function loadEvents() {
+            // Placeholder - will load and display events list
+            console.log('Loading events...');
+        }
+
+        async function loadAspire() {
+            // Placeholder - will load and display aspire roadmaps
+            console.log('Loading aspire...');
+        }
+
+        // Update live activity stats with real data from server (no animation)
+        function updateLiveStats() {
+            fetch('/admin/live-stats')
+                .then(response => response.json())
+                .then(data => {
+                    // Update stats with real data instantly (no animation)
+                    document.getElementById('active-users').textContent = data.activeUsers;
+                    document.getElementById('today-downloads').textContent = data.todayDownloads;
+                    document.getElementById('visitors-24h').textContent = data.visitors24h;
+                })
+                .catch(error => {
+                    console.error('Error fetching live stats:', error);
+                    // Fallback to showing 0 if there's an error
+                    document.getElementById('active-users').textContent = '0';
+                    document.getElementById('today-downloads').textContent = '0';
+                    document.getElementById('visitors-24h').textContent = '0';
+                });
+        }
+
+        // Load dashboard stats
+        async function loadDashboardStats() {
+            try {
+                // Load counts from all APIs
+                const [projects, questions, events] = await Promise.all([
+                    fetch('/admin/api/projects').then(r => r.json()),
+                    fetch('/admin/api/questions').then(r => r.json()),
+                    fetch('/admin/api/events').then(r => r.json())
+                ]);
+
+                // Update dashboard stats
+                document.getElementById('total-projects').textContent = projects.length || 0;
+                document.getElementById('total-questions').textContent = questions.length || 0;
+                document.getElementById('total-events').textContent = events.length || 0;
+
+                // Load notes count from server
+                fetch('/admin/files')
+                    .then(r => r.json())
+                    .then(files => {
+                        document.getElementById('total-notes').textContent = files.length || 0;
+                    })
+                    .catch(() => {
+                        document.getElementById('total-notes').textContent = '0';
+                    });
+
+            } catch (error) {
+                console.error('Error loading dashboard stats:', error);
+            }
+        }
+
+        // Initialize stats when page loads
+        window.addEventListener('DOMContentLoaded', () => {
+            loadDashboardStats();
+            updateLiveStats();
+            // Update stats every 30 seconds
+            setInterval(() => {
+                loadDashboardStats();
+                updateLiveStats();
+            }, 30000);
+        });
+    </script>
+</body>
+</html>

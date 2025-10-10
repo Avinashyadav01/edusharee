@@ -1888,12 +1888,18 @@ function handleUpdateAspire(req, res, pathname) {
     });
 }
 
-server.listen(port, '0.0.0.0', () => {
-    console.log(`🚀 EduHub Student Portal server running at:`);
-    console.log(`📱 Local: http://localhost:${port}`);
-    console.log(`🌐 Network: http://YOUR_LOCAL_IP:${port}`);
-    console.log(`\n📋 To access on your phone:`);
-    console.log(`1. Make sure your phone and computer are on the same WiFi network`);
-    console.log(`2. Find your computer's IP address and replace YOUR_LOCAL_IP above`);
-    console.log(`3. Open the network URL on your phone's browser`);
-});
+// Only start server if not in Vercel environment
+if (process.env.VERCEL !== '1') {
+    server.listen(port, '0.0.0.0', () => {
+        console.log(`🚀 EduHub Student Portal server running at:`);
+        console.log(`📱 Local: http://localhost:${port}`);
+        console.log(`🌐 Network: http://YOUR_LOCAL_IP:${port}`);
+        console.log(`\n📋 To access on your phone:`);
+        console.log(`1. Make sure your phone and computer are on the same WiFi network`);
+        console.log(`2. Find your computer's IP address and replace YOUR_LOCAL_IP above`);
+        console.log(`3. Open the network URL on your phone's browser`);
+    });
+}
+
+// Export for Vercel
+module.exports = server;

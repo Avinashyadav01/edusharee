@@ -5,6 +5,14 @@ const url = require('url');
 const querystring = require('querystring');
 const cloudinary = require('cloudinary').v2;
 
+// Load environment variables from .env file
+try {
+    const dotenv = require('dotenv');
+    dotenv.config();
+} catch (e) {
+    // dotenv not installed, use process.env directly
+}
+
 const port = process.env.PORT || 3005;
 
 // Cloudinary Configuration (use environment variables; never hardcode secrets)

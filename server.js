@@ -40,6 +40,7 @@ let userStats = {
 let activityLog = [];
 let downloadStats = {};
 let activeUserSessions = new Map();
+let adminSessions = new Set();
 let popularFiles = {};
 
 // Real-time tracking

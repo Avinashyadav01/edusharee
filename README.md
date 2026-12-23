@@ -56,9 +56,6 @@ EduShare is a comprehensive educational platform designed to make quality educat
 
 ---
 
-## 🔐 Admin Credentials
-
-**Password:** `AVINAShSATYAM7`
 
 ---
 
